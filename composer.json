@@ -1,0 +1,17 @@
+{
+    "name": "admin/k67-php",
+    "autoload": {
+        "psr-4": {
+             "App\\": "App/",
+             "Config\\": "config/"
+        }
+    },
+    "authors": [
+        {
+            "name": "tuan"
+        }
+    ],
+    "require": {
+        "monolog/monolog": "^3.10"
+    }
+}
