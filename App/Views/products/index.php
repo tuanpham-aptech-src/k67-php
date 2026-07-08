@@ -13,8 +13,27 @@
   <?php include_once  __DIR__ . "/../../../layout/header.php" ?>
   <div class="container py-5">
     <h3>Danh sách sản phẩm</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Tên</th>
+          <th scope="col">Giá</th>
+          <th scope="col">Giá Sale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($products as $product) { ?>
+          <tr>
+            <th scope="row"><?= $product['id'] ?></th>
+            <td><?= $product['product_name'] ?></td>
+            <td><?= $product['regular_price'] ?> VNĐ</td>
+            <td><?= $product['sale_price'] ?> VNĐ</td>
+          </tr>
+        <?php  } ?>
+      </tbody>
+    </table>
 
-   
   </div>
 </body>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>

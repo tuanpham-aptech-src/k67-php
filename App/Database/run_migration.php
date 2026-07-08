@@ -1,3 +1,11 @@
 <?php 
-// require_once __DIR__."/init.php";
-require_once __DIR__."/migrations/create_product_table_202607061912.php";
+namespace App\Database;
+
+require_once __DIR__ . '/../../vendor/autoload.php';
+use App\Database\Migrations\CreateProductTable;
+
+// tạo bảng product
+// $productMigration = new CreateProductTable();
+// $productMigration->run();
+// short-hand
+(new CreateProductTable())->run();
