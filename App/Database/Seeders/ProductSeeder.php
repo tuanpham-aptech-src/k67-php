@@ -9,7 +9,8 @@ class ProductSeeder
     public function run(): void
     {
         $model = new ProductModel();
-
+        // truncate toàn bộ db trước
+$model->truncate();
         foreach ($this->data() as $product) {
             $model->create($product);
         }
@@ -36,16 +37,18 @@ class ProductSeeder
             $this->row('Sony WH-1000XM5',      'Chống ồn hàng đầu, pin 30h',      8490000,  7490000,  8, 5),
             $this->row('AirPods Pro 2',        'Chống ồn, âm thanh không gian',   6490000,  5990000,  1, 5),
             $this->row('Logitech MX Master 3S', 'Chuột không dây, 8000 DPI',       2790000,  2490000,  9, 5),
+
+            // Câu dưới sẽ xóa bảng products nếu không normalize
+            // $this->row('Logitech MX Master 3S', 'Chuột không dây, 8000 DPI',       2790000,  2490000,  9, '5);DROP TABLE products;')
         ];
     }
-
     private function row(
         string $name,
         string $description,
         int $regularPrice,
         int $salePrice,
         int $brandId,
-        int $categoryId,
+        int|string $categoryId,
     ): array {
         return [
             'product_name'  => $name,
@@ -54,7 +57,7 @@ class ProductSeeder
             'regular_price' => $regularPrice,
             'sale_price'    => $salePrice,
             'brand_id'      => $brandId,
-            'category_id'   => $categoryId,
+            'category_id'   => $categoryId
         ];
     }
 }
