@@ -1,42 +1,56 @@
 <?php
+
 namespace App\Models;
-// Models/Product.php — Model thuần: chỉ dữ liệu + logic, KHÔNG in HTML
-class Product // products
+require_once __DIR__ . "/../Database/init.php";
+
+use PDO;
+
+class Product
 {
     public function __construct(
         public int $id,
-        public string $name,
-        private float $price,
+        public string $product_name,
+        public string $description,
+        public string $images,
+        public float $regular_price,
+        public float $sale_price,
+        public int $brand_id,
+        public int $category_id,
+        public string $created_at,
     ) {}
 
-    // Giả lập DB — trong thực tế method này sẽ query mysqli/PDO
+
+
     public static function all(): array
-    { 
-        // trả ra danh sách dữ liệu
-        return [
-            new Product(1, 'Laptop', 1500),
-            new Product(2, 'Phone',  800),
-            new Product(3, 'Tablet', 600),
-        ];
-    }
-
-    public static function find(int $id): ?Product
-    { // tìm kiếm data
-        $products = self::all(); // luôn tạo lại vì chưa có db để lưu
-        foreach ($products as $p) {
-            if ($p->id === $id) return $p;
+    {
+        global $conn;
+        // connect db và yêu cầu xử lý
+        if (!$conn) {
+            $host = 'localhost';
+            $port = '3307'; // Port tùy chỉnh
+            $dbname = 'hello_php'; // Thay bằng tên database thực tế
+            $username = 'root';
+            $password = '';
+            $conn = new PDO(
+                "mysql:host=$host;port=$port;dbname=$dbname",
+                $username,
+                $password
+            );
+            $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $conn->exec("SET NAMES 'utf8'");
         }
-        return null;
-    }
-
-    // Logic nghiệp vụ — thuộc về Model, không phải View
-    public function getDiscountedPrice(): float
-    {
-        return $this->price > 1000 ? $this->price * 0.9 : $this->price;
-    }
-
-    public function getOriginPrice():float 
-    {
-        return $this->price;
+        $sqlRaw = "SELECT * from products";
+        $data =  $conn->query($sqlRaw)->fetchAll();
+        // $data = [];
+        return $data;
     }
 }
+
+
+// Nâng cấp phần routing:
+// - Tạo một class Router để khi register route & class_method (controller_method) tương ứng theo dạng
+// route->get('/users', UserController::index());
+// route->post('/users/create', UserController::store());
+// route->post('/users/:id/update', UserController::update());
+
+// Học trước phần DI - Dependencies Injection: nguyên lý hoạt động, bài toán giải quyết, phạm vi áp dụng, overuse.

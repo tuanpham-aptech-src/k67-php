@@ -7,6 +7,4 @@ $userController = new UserController();
 
 $userController->index();
 
-
-
-// BTVN: Thực hiện routing cho phần xem chi tiết users
+// Áp dụng mô hình MVC => tạo ra route /products trả ra danh sách sản phẩm từ database
