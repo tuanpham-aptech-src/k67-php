@@ -1,27 +1,32 @@
-<?php
+<?php 
 require_once __DIR__ . '/vendor/autoload.php';
 use App\Controllers\ProductController;
-$controller = new ProductController();
+use App\Core\Route;
+
+$ctrl = new ProductController();
+
+Route::get('/products',         fn(): mixed        => print_r($ctrl->index()));
+Route::put('/products/{id}',    fn(string $id): mixed => print_r($ctrl->update((int) $id, $_POST)));
+Route::delete('/products/{id}', fn(string $id): mixed => print_r($ctrl->destroy((int) $id)));
+
+Route::get('/products/create',         fn(): mixed        => print_r($ctrl->create()));
+Route::post('/products/store',        fn(): mixed        => print_r($ctrl->store($_POST)));
+
+
+    // [
+    //     "GET" => [
+    //         "products"=> Controller:index,
+    //         "products/{id}"=> Controller:show($id),
+    //         "products/create"=>Controller:create()
+    //     ],
+    //     "PUT" => [
+    //         "products/{id}"=> Controller:update($id),
+    //     ],
+    //     "POST" => [
+    //         "products/{id}"=> Controller:store($id),
+    //     ],
+    //     .....
+    // ]
+Route::dispatch();
+
 ?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-
-</head>
-
-<body>
-    <?php include_once  __DIR__ . "/layout/header.php" ?>
-    <div class="container">
-     <?php 
-        $controller->index();
-     ?>
-    </div>
-</body>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-</html>

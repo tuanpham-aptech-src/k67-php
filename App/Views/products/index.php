@@ -13,6 +13,10 @@
   <?php include_once  __DIR__ . "/../../../layout/header.php" ?>
   <div class="container py-5">
     <h3>Danh sách sản phẩm</h3>
+    <div>
+      <a href="/products/create" class="btn btn-success d-block ms-auto">Thêm sản phẩm mới</a>
+      <!-- TODO: Redirect sang route /product/create để tạo sản phẩm từ form.  -->
+    </div>
     <table class="table">
       <thead>
         <tr>
@@ -26,7 +30,7 @@
         <?php foreach ($products as $product) { ?>
           <tr>
             <th scope="row"><?= $product['id'] ?></th>
-            <td><?= $product['product_name'] ?></td>
+            <td><a href="/products/<?=  $product['id'] ?>"><?= $product['product_name'] ?></a></td>
             <td><?= $product['regular_price'] ?> VNĐ</td>
             <td><?= $product['sale_price'] ?> VNĐ</td>
           </tr>

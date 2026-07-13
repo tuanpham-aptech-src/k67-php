@@ -89,16 +89,16 @@ class ProductModel extends Entity
             VALUES
             (:product_name, :description, :images, :regular_price, :sale_price, :brand_id, :category_id)";
 
-    $stmt = $this->conn->prepare($sql);
-    return $stmt->execute([
-        ':product_name'  => $data['product_name'],
-        ':description'   => $data['description'],
-        ':images'        => $data['images'],
-        ':regular_price' => $data['regular_price'],
-        ':sale_price'    => $data['sale_price'],
-        ':brand_id'      => $data['brand_id'],
-        ':category_id'   => $data['category_id'],
-    ]);
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            ':product_name'  => $data['product_name'],
+            ':description'   => $data['description'],
+            ':images'        => $data['images'],
+            ':regular_price' => $data['regular_price'],
+            ':sale_price'    => $data['sale_price'],
+            ':brand_id'      => $data['brand_id'],
+            ':category_id'   => $data['category_id'],
+        ]);
     }
 
     // Update bản ghi
