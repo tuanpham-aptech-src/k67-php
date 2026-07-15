@@ -19,7 +19,7 @@ class ProductController
     public function index(): void
     {
         $products = $this->productModel->read();
-        include __DIR__ . '/../Views/products/index.php';
+        $this->render('products/index', ['products'=>$products]);
     }
 
     // yêu cầu lấy toàn bộ danh sách product đang có
@@ -54,13 +54,13 @@ class ProductController
             throw new ErrorException('Có lỗi trong quá trình tạo bản ghi, vui lòng thử lại sau');
         }
         // tạo ra request header
-        header('Location /products'); // chưa request được /products
+        header('Location: /products'); // chưa request được /products
         exit;
     }
 
     public function create(): void
     {
-        include __DIR__ . '/../Views/products/create.php';
+        $this->render('products/create');
     }
 
     private function validateCreateProduct(array $data): bool
@@ -73,5 +73,12 @@ class ProductController
             return false;
         }
         return true;
+    }
+
+    // Helper: render View + inject dữ liệu bằng extract()
+    private function render(string $view, array $data = []): void
+    {
+        extract($data);   // ['products' => [...]]  →  biến $products
+        require __DIR__ . "/../Views/{$view}.php";
     }
 }

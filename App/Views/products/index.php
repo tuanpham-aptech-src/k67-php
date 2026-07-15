@@ -1,3 +1,7 @@
+<?php 
+// dùng PHPDOC để khai báo kiểu dữ liệu
+/** @var array $products */
+?>
 <!DOCTYPE html>
 <html lang="en">
 

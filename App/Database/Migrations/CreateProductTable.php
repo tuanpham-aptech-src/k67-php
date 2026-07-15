@@ -14,7 +14,7 @@ class CreateProductTable
 		// gán $conn từ Database
 		$this->conn = Database::getConnection();
 	}
-	public function run():void
+	public function up():void
 	{
 		try {
 			$sql = "
@@ -36,7 +36,7 @@ class CreateProductTable
 		}
 	}
 
-	public function rollback():void
+	public function down():void
 	{
 		try {
 			$sql = "

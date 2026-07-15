@@ -11,6 +11,10 @@
             "name": "tuan"
         }
     ],
+    "scripts": {
+        "migrate": "php App/Database/run_migration.php",
+        "rollback": "php App/Database/rollback_migration.php"
+    },
     "require": {
         "monolog/monolog": "^3.10"
     }
