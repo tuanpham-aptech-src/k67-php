@@ -1,6 +1,9 @@
 <?php 
+use App\Models\ProductModel;
 // dùng PHPDOC để khai báo kiểu dữ liệu
-/** @var array $products */
+/** @var ProductModel[] $products */
+
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,10 +36,10 @@
       <tbody>
         <?php foreach ($products as $product) { ?>
           <tr>
-            <th scope="row"><?= $product['id'] ?></th>
-            <td><a href="/products/<?=  $product['id'] ?>"><?= $product['product_name'] ?></a></td>
-            <td><?= $product['regular_price'] ?> VNĐ</td>
-            <td><?= $product['sale_price'] ?> VNĐ</td>
+            <th scope="row"><?= $product->id ?></th>
+            <td><a href="/products/<?=  $product->id ?>"><?= $product->product_name ?></a></td>
+            <td><?= $product->regular_price ?> VNĐ</td>
+            <td><?= $product->sale_price ?> VNĐ</td>
           </tr>
         <?php  } ?>
       </tbody>

@@ -5,13 +5,14 @@ namespace App\Models;
 use App\Database\Database;
 use PDO;
 
-class ProductModel extends Entity
+class ProductModel
 {
 
     private ?PDO $conn = null;
     public string $table = 'products';
     private string $primaryKey = 'id';
-    
+    protected array $attributes = [];
+
     /** @var list<string> */
     protected array $fillable = [
         'product_name',
@@ -30,12 +31,18 @@ class ProductModel extends Entity
         $this->conn = Database::getConnection();
     }
 
-    // đọc toàn bộ data
-    public function read()
+    public static function hydrate(array $row): static
     {
-        $sqlRaw = "SELECT * from " . $this->table;
-        $data =  $this->conn->query($sqlRaw)->fetchAll();
-        return $data;
+        $obj = new static();
+        $obj->attributes = $row;
+        return $obj;
+    }
+
+    /** @return array<int, static> */
+    public function read(): array
+    {
+        $rows = $this->conn->query("SELECT * FROM {$this->table}")->fetchAll();
+        return array_map(fn(array $row): static => static::hydrate($row), $rows);
     }
 
 
@@ -44,12 +51,15 @@ class ProductModel extends Entity
         return array_intersect_key($data, array_flip($this->fillable));
     }
 
-    public function find(int|string $id): array|false
+    /** Trả về instance đã hydrate hoặc null — không phải mảng như p4 nữa. */
+    public function find(int $id): ?static
     {
-        $sql = "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = :id LIMIT 1";
-        $stmt = $this->conn->prepare($sql);
+        $stmt = $this->conn->prepare(
+            "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = :id"
+        );
         $stmt->execute([':id' => $id]);
-        return $stmt->fetch();
+        $row = $stmt->fetch();
+        return $row === false ? null : static::hydrate($row);
     }
 
     // Filter records theo 1 điều kiện
@@ -128,5 +138,14 @@ class ProductModel extends Entity
     {
         $sql = "TRUNCATE TABLE {$this->table}";
         return $this->conn->exec($sql) > 0;
+    }
+
+     /**
+     * Magic getter — cho phép truy cập field như property: $category->name.
+     * Đây chính là cách Eloquent expose attributes.
+     */
+    public function __get(string $key): mixed
+    {
+        return $this->attributes[$key] ?? null;
     }
 }
