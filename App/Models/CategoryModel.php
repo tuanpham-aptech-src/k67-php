@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use App\Database\Database;
@@ -50,6 +51,7 @@ class CategoryModel
 
     public function create(array $data): bool
     {
+        $data = $this->mutate($data);
         $data = array_intersect_key($data, array_flip($this->fillable));
         $stmt = $this->conn->prepare(
             "INSERT INTO {$this->table} (name, slug) VALUES (:name, :slug)"
@@ -68,4 +70,52 @@ class CategoryModel
     {
         return $this->attributes[$key] ?? null;
     }
+    // Xoá bản ghi
+    public function truncate(): bool
+    {
+        $sql = "TRUNCATE TABLE {$this->table}";
+        return $this->conn->exec($sql) > 0;
+    }
+
+    /**
+     * Relation hasMany — mỗi Category có nhiều Products.
+     * Không tham số: tự đọc id của chính category instance.
+     * Trả về mảng các ProductModel instance (rỗng nếu chưa có product nào).
+     *
+     * @return array<int, ProductModel>
+     */
+    public function products(): array
+    {
+        $id = $this->attributes[$this->primaryKey] ?? null;
+        if ($id === null) {
+            return [];  // instance chưa được hydrate — chưa có id
+        }
+
+        $stmt = $this->conn->prepare(
+            "SELECT * FROM products WHERE category_id = :cat ORDER BY id DESC"
+        );
+        $stmt->execute([':cat' => (int) $id]);
+
+        // hydrate() là static, gọi thẳng qua tên class — mỗi row thành 1 ProductModel
+        return array_map(
+            fn(array $row): ProductModel => ProductModel::hydrate($row),
+            $stmt->fetchAll()
+        );
+    }
+
+
+    /**
+     * Chuẩn hoá $data trước khi ghi DB.
+     * Gọi ở đầu create() và update().
+     */
+    protected function mutate(array $data): array
+    {
+        // Trim khoảng trắng thừa cho 'name'
+        if (isset($data['name'])) {
+            $data['name'] = trim($data['name']);
+        }
+        return $data;
+    }
+
+   
 }

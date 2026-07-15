@@ -6,7 +6,7 @@ use App\Database\Database;
 use PDO;
 use PDOException;
 
-class CreateProductTable
+class CreateProductsTable
 {
 	private PDO $conn;
 	public function __construct()

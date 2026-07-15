@@ -42,7 +42,7 @@ class ProductModel
     public function read(): array
     {
         $rows = $this->conn->query("SELECT * FROM {$this->table}")->fetchAll();
-        return array_map(fn(array $row): static => static::hydrate($row), $rows);
+        return array_map(fn(array $row): static => static::hydrate($this->accessors($row)), $rows);
     }
 
 
@@ -143,9 +143,64 @@ class ProductModel
      /**
      * Magic getter — cho phép truy cập field như property: $category->name.
      * Đây chính là cách Eloquent expose attributes.
+     * 
      */
     public function __get(string $key): mixed
     {
         return $this->attributes[$key] ?? null;
     }
+
+    /**
+     * Relation belongsTo — mỗi Product thuộc 1 Category.
+     * Không tham số: tự đọc category_id từ chính instance ($this).
+     */
+    // RELATION METHODS
+    // bị 1 lỗi là N+1 Queries
+    // ORM <-> Object Relation Model
+     public function category(): ?CategoryModel
+    {
+        $categoryId = $this->attributes['category_id'] ?? null;
+        return $categoryId === null
+            ? null
+            : (new CategoryModel())->find((int) $categoryId);
+    }
+
+    /**
+     * Relation belongsTo — mỗi Product thuộc 1 Category.
+     * Không tham số: tự đọc category_id từ chính instance ($this).
+     */
+     public function brand(): ?BrandModel
+    {
+        $categoryId = $this->attributes['brand_id'] ?? null;
+        return $categoryId === null
+            ? null
+            : (new BrandModel())->find((int) $categoryId);
+    }
+
+    // BrandModel — Entity thứ 3 + relations
+
+    // Luyện: lặp lại toàn bộ pattern CategoryModel cho brand — Active Record, migration FK, và 2 chiều quan hệ.
+
+    // Viết migration CreateBrandsTable — cấu trúc y hệt CreateCategoriesTable (id, name, slug UNIQUE, created_at).
+    // Cột brand_id đã có sẵn từ p1 — viết migration AddBrandForeignKeyToProductsTable chỉ thêm FK link tới brands(id), ON DELETE SET NULL. (Y hệt cách bài chính làm với category.)
+    // Tạo App/Models/BrandModel.php — copy pattern CategoryModel (Active Record: $attributes, hydrate(), find(), read(), create(), __get()).
+    // Trong ProductModel, thêm relation belongsTo: brand(): ?BrandModel — tự đọc brand_id từ chính instance.
+    // Trong BrandModel, thêm relation hasMany: products(): array — query products theo brand_id rồi hydrate về ProductModel.
+ 
+
+     /**
+     * Bổ sung field ảo cho row đọc từ DB — chạy ngay trước khi hydrate.
+     */
+    protected function accessors(array $row): array
+    {
+        // Field ảo: price_formatted → "1,500,000đ"
+        $row['price_formatted'] = number_format((float) $row['regular_price']) . 'đ';
+        return $row;
+    }
 }
+// bộ 3 để biến output thành object của Model
+
+// Magic methods
+// relations methods
+// mutator & accessor methods
+// casts methods...

@@ -13,7 +13,8 @@
     ],
     "scripts": {
         "migrate": "php App/Database/run_migration.php",
-        "rollback": "php App/Database/rollback_migration.php"
+        "rollback": "php App/Database/rollback_migration.php",
+        "seed": "php App/Database/Seeders/seed.php"
     },
     "require": {
         "monolog/monolog": "^3.10"
